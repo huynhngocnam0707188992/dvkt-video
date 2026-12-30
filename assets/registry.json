@@ -1,0 +1,15 @@
+{
+  "characters": {},
+  "backgrounds": {},
+  "props": {},
+  "audio": {
+    "bgm": {},
+    "sfx": {
+      "gio_rung_nhe": { "source": "procedural", "recipe": "wind_forest" },
+      "trong_lenh_tram": { "source": "procedural", "recipe": "war_drum" },
+      "vo_vai_manh": { "source": "procedural", "recipe": "soft_thud" },
+      "giap_sat_xao_xac": { "source": "procedural", "recipe": "whoosh_soft" },
+      "buoc_chan_doan_quan": { "source": "procedural", "recipe": "low_pulse" }
+    }
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "name": "dvkt-video",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22.12.0" },
+  "scripts": {
+    "setup:seek2mp4": "npx -y seek2mp4 setup",
+    "skill:seek2mp4": "npx -y seek2mp4 skill --dir skills",
+    "render:chapter": "node engine/render_chapter.mjs"
+  }
+}

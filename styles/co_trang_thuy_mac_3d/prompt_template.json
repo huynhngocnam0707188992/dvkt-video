@@ -1,0 +1,7 @@
+{
+  "style_id": "co_trang_thuy_mac_3d",
+  "style_lock": "2.5D semi-flat Vietnamese historical folklore illustration, subtle watercolor and ink wash texture on warm aged paper grain, muted deep indigo shadows and warm amber lantern lighting, cinematic composition, family-friendly mystical mood",
+  "character_template": "{style_lock}. Full-body or waist-up character cutout of {subject}, wearing {outfit}, expression and pose: {expression}. Clean solid neutral light-gray background for easy background removal. Aspect 3:4. {negative}",
+  "background_template": "{style_lock}. Wide 16:9 scenic background of {subject}, layered foreground/midground/background depth for 2.5D parallax, no characters in frame. {negative}",
+  "negative": "No text, no calligraphy watermark, no logo, no modern clothing or buildings, no gore, no jump-scare horror."
+}
