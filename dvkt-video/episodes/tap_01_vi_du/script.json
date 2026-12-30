@@ -1,0 +1,126 @@
+{
+  "meta": {
+    "episode_id": "dvkt_001_demo",
+    "title": "Đêm Hành Quân Qua Rừng Cổ (V0 Demo)",
+    "source_book": "Dã sử / Truyền thuyết dân gian (mẫu kiểm thử)",
+    "note": "Bản mẫu V0 test multi-voice và matrix render; đã chỉnh niên đại Nguyễn Huệ về thế kỷ XVIII (17xx).",
+    "style_id": "co_trang_thuy_mac_3d",
+    "aspect_ratio": "16:9",
+    "render_mode": "fast_720p_on_twos",
+    "target_duration_min": 1
+  },
+  "cast": {
+    "narrator": {
+      "role": "narrator",
+      "display_name": "Người dẫn chuyện",
+      "voice_id": "voice_narrator_warm",
+      "subtitle_color": "#F4ECE1"
+    },
+    "a_nam": {
+      "role": "protagonist",
+      "display_name": "A Nam",
+      "char_id": "a_nam",
+      "voice_id": "voice_nam_young",
+      "input_image_override": null,
+      "subtitle_color": "#FFE08A"
+    },
+    "tieu_doi_truong": {
+      "role": "supporting",
+      "display_name": "Tiểu đội trưởng",
+      "char_id": "tieu_doi_truong",
+      "voice_id": "voice_leader_deep",
+      "subtitle_color": "#9AD1F5"
+    },
+    "tuong_quan": {
+      "role": "supporting",
+      "display_name": "Tướng quân Nguyễn Huệ",
+      "char_id": "tuong_quan_nh",
+      "voice_id": "voice_general_bold",
+      "subtitle_color": "#9AD1F5"
+    }
+  },
+  "bgm_plan": [
+    { "chapter_id": "ch01", "mood": "hanh_quan_tram", "input_file": null, "volume_db": -16 }
+  ],
+  "chapters": [
+    {
+      "chapter_id": "ch01",
+      "title": "Chiều thu hành quân",
+      "bg_id": "rung_chieu_mua_thu",
+      "ambient_sfx": ["gio_rung_nhe", "buoc_chan_doan_quan"],
+      "beats": [
+        {
+          "beat_id": "b01",
+          "speaker": "narrator",
+          "pov": "third_person",
+          "text": "Đó là một buổi chiều mùa thu năm 17xx tại khu rừng già phía Bắc...",
+          "voice_file": null,
+          "duration_s": 5.0,
+          "camera": "slow_push_in",
+          "on_screen": [
+            { "char_id": "a_nam", "expr": "neutral", "pos": "center", "depth": "mid" }
+          ],
+          "sfx": [],
+          "is_highlight": false
+        },
+        {
+          "beat_id": "b02",
+          "speaker": "a_nam",
+          "pov": "first_person",
+          "text": "Tôi cùng đoàn quân do tướng quân Nguyễn Huệ chỉ huy đang hành quân đến chiến trường. Tôi là A Nam, một lính bộ binh.",
+          "voice_file": null,
+          "duration_s": 7.0,
+          "camera": "pan_left_to_right",
+          "on_screen": [
+            { "char_id": "a_nam", "expr": "tired", "pos": "left", "depth": "mid" }
+          ],
+          "sfx": [{ "tag": "giap_sat_xao_xac", "at_word": "hành quân", "gain_db": -8 }],
+          "is_highlight": false
+        },
+        {
+          "beat_id": "b03",
+          "speaker": "tieu_doi_truong",
+          "pov": "dialogue",
+          "text": "A Nam, tỉnh táo lên nào! Chúng ta gần đến nơi rồi!",
+          "voice_file": null,
+          "duration_s": 4.0,
+          "camera": "focus_speaker_shake_light",
+          "on_screen": [
+            { "char_id": "a_nam", "expr": "alert", "pos": "left", "depth": "mid" },
+            { "char_id": "tieu_doi_truong", "expr": "speak", "pos": "right", "depth": "fg" }
+          ],
+          "sfx": [{ "tag": "vo_vai_manh", "at_offset_s": 0.1, "gain_db": -6 }],
+          "is_highlight": true
+        },
+        {
+          "beat_id": "b04",
+          "speaker": "a_nam",
+          "pov": "dialogue",
+          "text": "Vâng!",
+          "voice_file": null,
+          "duration_s": 2.0,
+          "camera": "quick_cut_close",
+          "on_screen": [
+            { "char_id": "a_nam", "expr": "determined", "pos": "left", "depth": "fg" }
+          ],
+          "sfx": [],
+          "is_highlight": false
+        },
+        {
+          "beat_id": "b05",
+          "speaker": "tuong_quan",
+          "pov": "dialogue",
+          "text": "Toàn quân cơ động nhanh! Đến phía trước chúng ta sẽ dựng lều nghỉ chân tại thôn cổ.",
+          "voice_file": null,
+          "duration_s": 6.0,
+          "camera": "hero_low_angle_zoom",
+          "on_screen": [
+            { "char_id": "tuong_quan_nh", "expr": "command", "pos": "center", "depth": "fg" }
+          ],
+          "sfx": [{ "tag": "trong_lenh_tram", "at_offset_s": 0.0, "gain_db": -4 }],
+          "is_highlight": true
+        }
+      ]
+    }
+  ]
+}

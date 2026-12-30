@@ -1,0 +1,27 @@
+{
+  "characters": {},
+  "backgrounds": {},
+  "props": {},
+  "audio": {
+    "bgm": {
+      "hanh_quan_tram": { "source": "procedural", "recipe": "bgm_hanh_quan_tram", "path": null, "note": "Thay bằng file CC0 trong assets/audio/bgm/hanh_quan_tram.mp3 khi có" },
+      "bi_an": { "source": "procedural", "recipe": "bgm_bi_an", "path": null, "note": "Thay bằng file CC0 trong assets/audio/bgm/bi_an.mp3 khi có" },
+      "tram_lang": { "source": "procedural", "recipe": "bgm_tram_lang", "path": null, "note": "Thay bằng file CC0 trong assets/audio/bgm/tram_lang.mp3 khi có" },
+      "cao_trao": { "source": "procedural", "recipe": "bgm_cao_trao", "path": null, "note": "Thay bằng file CC0 trong assets/audio/bgm/cao_trao.mp3 khi có" }
+    },
+    "sfx": {
+      "gio_rung_nhe": { "source": "procedural", "recipe": "wind_forest", "path": null },
+      "trong_lenh_tram": { "source": "procedural", "recipe": "war_drum", "path": null },
+      "vo_vai_manh": { "source": "procedural", "recipe": "soft_thud", "path": null },
+      "giap_sat_xao_xac": { "source": "procedural", "recipe": "whoosh_soft", "path": null },
+      "buoc_chan_doan_quan": { "source": "procedural", "recipe": "low_pulse", "path": null },
+      "mo_go": { "source": "procedural", "recipe": "woodblock", "path": null },
+      "chuong_dong": { "source": "procedural", "recipe": "bronze_bell", "path": null },
+      "lat_trang": { "source": "procedural", "recipe": "page_turn", "path": null },
+      "sam_xa": { "source": "procedural", "recipe": "thunder_distant", "path": null },
+      "mua_nhe": { "source": "procedural", "recipe": "rain_light", "path": null },
+      "kiem_va": { "source": "procedural", "recipe": "sword_clink", "path": null },
+      "lua_trai": { "source": "procedural", "recipe": "fire_crackle", "path": null }
+    }
+  }
+}

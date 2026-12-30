@@ -1,0 +1,142 @@
+name: Render Episode (Matrix)
+
+on:
+  workflow_dispatch:
+    inputs:
+      script_path:
+        description: "Path to script.json"
+        required: true
+        default: "episodes/tap_01_vi_du/script.json"
+      allow_placeholder:
+        description: "Allow silhouette placeholders when images are missing"
+        type: boolean
+        default: true
+      tts_mode:
+        description: "Voice mode (auto, input, vieneu, fake)"
+        type: choice
+        options: ["auto", "fake", "input", "vieneu"]
+        default: "auto"
+      run_whisper:
+        description: "Run faster-whisper check & word timestamps on real voice files"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+jobs:
+  prepare:
+    runs-on: ubuntu-24.04
+    outputs:
+      matrix: ${{ steps.set.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - run: pip install -r requirements.txt
+      - name: Install faster-whisper (only when enabled)
+        if: ${{ inputs.run_whisper }}
+        run: pip install faster-whisper
+      - id: set
+        run: |
+          FLAG=""
+          if [ "${{ inputs.allow_placeholder }}" = "true" ]; then FLAG="--allow-placeholder"; fi
+          W_FLAG=""
+          if [ "${{ inputs.run_whisper }}" = "true" ]; then W_FLAG="--whisper"; fi
+          python3 engine/validator.py "${{ inputs.script_path }}" $FLAG --out-matrix build/matrix.json
+          python3 engine/audio_pipeline.py "${{ inputs.script_path }}" \
+            --tts-mode "${{ inputs.tts_mode }}" \
+            $W_FLAG \
+            --out-timeline build/timeline.json \
+            --out-voice build/master_voice.wav \
+            --out-words build/words.json
+          MATRIX=$(python3 -c 'import json; tl=json.load(open("build/timeline.json")); m=json.load(open("build/matrix.json")); d={c["chapter_id"]:c["duration_s"] for c in tl["chapters"]}; [x.__setitem__("duration_s", d.get(x["chapter_id"], x["duration_s"])) for x in m["include"]]; print(json.dumps(m))')
+          echo "matrix=$MATRIX" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: audio-and-timeline
+          path: |
+            build/timeline.json
+            build/words.json
+            build/master_voice.wav
+
+  render_chapter:
+    needs: prepare
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJson(needs.prepare.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install FFmpeg & Chromium/Mesa libs (Ubuntu 24.04)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg libnss3 libgtk-3-0t64 libgbm1 libasound2t64 libxkbcommon0 libdrm2
+      - name: Cache seek2mp4 runtime
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/seek2mp4
+            ~/.npm
+          key: seek2mp4-${{ runner.os }}-node22
+      - run: npx -y seek2mp4 setup
+      - uses: actions/download-artifact@v4
+        with:
+          name: audio-and-timeline
+          path: build
+      - name: Compile chapter HTML (locked to timeline.json)
+        run: |
+          FLAG=""
+          if [ "${{ inputs.allow_placeholder }}" = "true" ]; then FLAG="--allow-placeholder"; fi
+          python3 engine/scene_compiler.py "${{ inputs.script_path }}" --chapter "${{ matrix.chapter_id }}" --timeline build/timeline.json $FLAG --out "build/${{ matrix.chapter_id }}.html"
+      - name: Render chapter MP4
+        run: |
+          node engine/render_chapter.mjs "build/${{ matrix.chapter_id }}.html" "build/${{ matrix.chapter_id }}.mp4" --mode "${{ matrix.render_mode }}" --duration "${{ matrix.duration_s }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: chapter-${{ matrix.chapter_id }}
+          path: build/${{ matrix.chapter_id }}.mp4
+
+  merge_and_release:
+    needs: [prepare, render_chapter]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - uses: actions/download-artifact@v4
+        with:
+          name: audio-and-timeline
+          path: build
+      - uses: actions/download-artifact@v4
+        with:
+          path: build/chapters
+          pattern: chapter-*
+      - name: Merge chapters, mix audio (-14 LUFS), export ASS & highlights.json
+        run: |
+          CH_FILES=$(find build/chapters -name "*.mp4" | sort | tr '\n' ' ')
+          python3 engine/post_process.py \
+            --script "${{ inputs.script_path }}" \
+            --chapters $CH_FILES \
+            --timeline build/timeline.json \
+            --voice build/master_voice.wav \
+            --upscale-1080p \
+            --out build/final_1080p.mp4 \
+            --highlights build/highlights.json \
+            --out-ass build/subtitles.ass
+      - name: Publish to GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="dvkt-${{ github.run_number }}"
+          gh release create "$TAG" build/final_1080p.mp4 build/highlights.json build/timeline.json build/words.json build/subtitles.ass --title "DVKT Render #${{ github.run_number }}" --notes "Rendered automatically from ${{ inputs.script_path }}"

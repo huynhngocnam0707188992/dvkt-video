@@ -1,0 +1,32 @@
+name: Validate and Preview
+
+on:
+  workflow_dispatch:
+    inputs:
+      script_path:
+        description: "Path to script.json"
+        required: true
+        default: "episodes/tap_01_vi_du/script.json"
+      allow_placeholder:
+        description: "Allow missing images as silhouette placeholders"
+        type: boolean
+        default: true
+
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - name: Validate script.json and print Style Frame prompts
+        run: |
+          FLAG=""
+          if [ "${{ inputs.allow_placeholder }}" = "true" ]; then FLAG="--allow-placeholder"; fi
+          python3 engine/validator.py "${{ inputs.script_path }}" $FLAG --out-matrix build/matrix.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: chapter-matrix
+          path: build/matrix.json
