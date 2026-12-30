@@ -62,9 +62,10 @@ html, body {
   text-transform: uppercase;
 }
 
+/* Raised above subtitle safe-zone so 2-line dialogue never overlaps character cards */
 .char-slot {
   position: absolute;
-  bottom: 12%;
+  bottom: 20%;
   transform: translateX(-50%);
   display: flex;
   flex-direction: column;
@@ -74,9 +75,9 @@ html, body {
 .char-slot.pos-left { left: 26%; }
 .char-slot.pos-center { left: 50%; }
 .char-slot.pos-right { left: 74%; }
-.char-slot.depth-bg { height: 50%; opacity: 0.72; }
-.char-slot.depth-mid { height: 62%; opacity: 0.92; }
-.char-slot.depth-fg { height: 72%; opacity: 1.0; z-index: 3; }
+.char-slot.depth-bg { height: 42%; opacity: 0.72; }
+.char-slot.depth-mid { height: 50%; opacity: 0.92; }
+.char-slot.depth-fg { height: 58%; opacity: 1.0; z-index: 3; }
 
 .char-slot.speaking {
   filter: drop-shadow(0 0 18px rgba(224, 159, 62, 0.55));
@@ -104,8 +105,8 @@ html, body {
   gap: 8px;
 }
 
-.char-placeholder .name { font-size: 2.8vh; font-weight: 700; color: var(--warm-amber); }
-.char-placeholder .expr { font-size: 1.8vh; opacity: 0.8; }
+.char-placeholder .name { font-size: 2.5vh; font-weight: 700; color: var(--warm-amber); }
+.char-placeholder .expr { font-size: 1.7vh; opacity: 0.8; }
 
 .vignette {
   position: absolute;
@@ -131,27 +132,29 @@ html, body {
 
 #subtitle-box {
   position: absolute;
-  bottom: 5.5%;
+  bottom: 4%;
   left: 8%;
   right: 8%;
+  max-height: 14.5vh;
   z-index: 7;
   text-align: center;
-  padding: 10px 18px;
+  padding: 9px 18px;
   border-radius: 10px;
-  background: rgba(11, 15, 25, 0.62);
+  background: rgba(11, 15, 25, 0.72);
+  overflow: hidden;
 }
 
 #speaker-tag {
-  font-size: 2.1vh;
+  font-size: 1.95vh;
   font-weight: 700;
   letter-spacing: 0.06em;
-  margin-bottom: 4px;
+  margin-bottom: 3px;
   color: var(--warm-amber);
 }
 
 #subtitle-text {
-  font-size: 3.1vh;
-  line-height: 1.38;
+  font-size: 2.85vh;
+  line-height: 1.32;
   color: var(--paper-cream);
   text-shadow: 0 2px 6px rgba(0, 0, 0, 0.75);
 }

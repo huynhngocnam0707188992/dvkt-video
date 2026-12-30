@@ -38,7 +38,7 @@ def resolve_asset_uri(kind: str, asset_id: str, style_id: str, episode_dir: Path
     return None
 
 
-def compile_chapter(script_path: Path, chapter_id: str, out_path: Path, allow_placeholder: bool):
+def compile_chapter(script_path: Path, chapter_id: str, out_path: Path, allow_placeholder: bool, timeline_path: Path | None = None):
     script = load_json(script_path)
     registry = load_json(ROOT / "assets" / "registry.json")
     episode_dir = script_path.parent
@@ -48,6 +48,13 @@ def compile_chapter(script_path: Path, chapter_id: str, out_path: Path, allow_pl
     chapter = next((c for c in script["chapters"] if c["chapter_id"] == chapter_id), None)
     if not chapter:
         raise ValueError(f"Chapter '{chapter_id}' not found in {script_path}")
+
+    timing_map = {}
+    if timeline_path and timeline_path.exists():
+        tl = load_json(timeline_path)
+        ch_tl = next((c for c in tl.get("chapters", []) if c["chapter_id"] == chapter_id), None)
+        if ch_tl:
+            timing_map = {b["beat_id"]: b for b in ch_tl["beats"]}
 
     out_path.parent.mkdir(parents=True, exist_ok=True)
     cast = script["cast"]
@@ -59,7 +66,17 @@ def compile_chapter(script_path: Path, chapter_id: str, out_path: Path, allow_pl
     timeline = []
     t = 0.0
     for b in chapter["beats"]:
-        dur = float(b.get("duration_s", max(2.5, len(b["text"].split()) / 2.8)))
+        tm = timing_map.get(b["beat_id"])
+        if tm:
+            start = float(tm["start_s"])
+            dur = float(tm["duration_s"])
+            end = start + dur + float(tm.get("gap_after_s", 0.0))
+        else:
+            start = t
+            dur = float(b.get("duration_s", max(2.5, len(b["text"].split()) / 2.8)))
+            end = start + dur
+        t = end
+
         spk = cast[b["speaker"]]
         slots = []
         for s in b["on_screen"]:
@@ -82,8 +99,8 @@ def compile_chapter(script_path: Path, chapter_id: str, out_path: Path, allow_pl
             })
         timeline.append({
             "beat_id": b["beat_id"],
-            "start": round(t, 3),
-            "end": round(t + dur, 3),
+            "start": round(start, 3),
+            "end": round(end, 3),
             "duration": round(dur, 3),
             "speaker_name": spk["display_name"],
             "speaker_role": spk["role"],
@@ -93,7 +110,6 @@ def compile_chapter(script_path: Path, chapter_id: str, out_path: Path, allow_pl
             "on_screen": slots,
             "is_highlight": bool(b.get("is_highlight", False))
         })
-        t += dur
 
     total_duration = round(t, 3)
     bg_html = f'<img src="{html.escape(bg_uri)}" alt="bg" />' if bg_uri else f'<div class="bg-placeholder">{html.escape(chapter["bg_id"])}</div>'
@@ -183,9 +199,11 @@ def main():
     ap.add_argument("script")
     ap.add_argument("--chapter", required=True)
     ap.add_argument("--out", required=True)
+    ap.add_argument("--timeline", default=None, help="Optional timeline.json from audio_pipeline.py")
     ap.add_argument("--allow-placeholder", action="store_true")
     args = ap.parse_args()
-    compile_chapter(Path(args.script).resolve(), args.chapter, Path(args.out).resolve(), args.allow_placeholder)
+    tl_p = Path(args.timeline).resolve() if args.timeline else None
+    compile_chapter(Path(args.script).resolve(), args.chapter, Path(args.out).resolve(), args.allow_placeholder, tl_p)
 
 
 if __name__ == "__main__":
